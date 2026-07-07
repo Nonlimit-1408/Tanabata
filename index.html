@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tanabata Web</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@jaames/iro@5"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+</head>
+
+<body>
+    <!-- Scale Wrapper ที่จะจัดการเรื่องสัดส่วนทั้งหมด -->
+    <div id="scale-wrapper">
+        <div class="main-bg" id="main-bg">
+            <div class="bg" id="bg">
+                <img src="../asset/bg.png" class="bg" id="bg">
+            </div>
+            <div class="lantern" id="lantern">
+                <div class="left-lantern">
+                    <img src="../asset/lantern.png" class="l-lantern" id="l-lantern">
+                </div>
+                <div class="right-lantern">
+                    <img src="../asset/lantern.png" class="r-lantern" id="r-lantern">
+                </div>
+            </div>
+            <div class="peek-button" id="peek-button">
+                <button id="peek-wish-button" class="peek-wish-button">ส่องคำอธิษฐาน</button>
+            </div>
+            <div class="button" id="button">
+                <button id="wish-button" class="wish-button">เขียนคำอธิษฐาน</button>
+            </div>
+            <!-- Layer สำหรับแขวนใบขอพรที่ถูกส่งแล้วบนราวไผ่ (JS จะแทรกใบเข้ามาตรงนี้) -->
+            <div class="hung-wishes-layer" id="hung-wishes-layer"></div>
+        </div>
+
+        <!-- Modal คำอธิษฐาน (รวมมาจาก modal_tester) -->
+        <div class="modal-overlay hidden" id="modal-root">
+            <div class="modal-box">
+                <!-- Header & Progress Bar -->
+                <div class="modal-header">
+                    <div class="progress-container">
+                        <div class="step active" id="progress-step-1">
+                            <div class="circle">1</div><span class="step-text">เลือก<br>กระดาษ</span>
+                        </div>
+                        <div class="line" id="progress-line-1"></div>
+                        <div class="step" id="progress-step-2">
+                            <div class="circle">2</div><span class="step-text">เขียน<br>คำอธิษฐาน</span>
+                        </div>
+                        <div class="line" id="progress-line-2"></div>
+                        <div class="step" id="progress-step-3">
+                            <div class="circle">3</div><span class="step-text">ก่อนแขวน<br>ขอพร</span>
+                        </div>
+                    </div>
+                    <button class="close-btn">✕</button>
+                </div>
+
+                <!-- ========================================= -->
+                <!-- STEP 1: เลือกกระดาษ -->
+                <!-- ========================================= -->
+                <div class="step-content" id="step1-content">
+                    <div class="title-section">
+                        <h2>เลือกกระดาษ</h2>
+                        <p>ปรับแต่งกระดาษให้ตรงกับความต้องการของคุณ</p>
+                    </div>
+
+                    <div class="preview-section">
+                        <div class="preview-bg">
+                            <div class="tanzaku-paper" id="preview-paper">
+                                <div class="hole"></div>
+                                <div class="text-main" id="preview-text-main">幸せでありますように</div>
+                                <div class="text-bottom" id="preview-text-bottom">ขอให้<br>มีความสุข</div>
+                            </div>
+                            <button class="flip-btn hidden" id="flip-btn">
+                                <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'><path d='M12 2.75a9.25 9.25 0 1 0 4.737 17.197l-1.423-1.424A7.25 7.25 0 1 1 19.25 12h-2.148l3.449-3.448L24 12h-2.75A9.25 9.25 0 0 0 12 2.75z'/></svg>"
+                                    alt="flip" width="30" height="30">
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="options-section">
+                        <div class="options-row-flex">
+                            <div class="option-box color-box" id="color-box-trigger" style="cursor: pointer;">
+                                <div style="flex-grow: 1;">
+                                    <span class="label-bold">สีกระดาษ : </span>
+                                    <span class="label-normal" id="color-hex">#7db6a6</span>
+                                </div>
+                                <div class="color-display-box" id="color-display-box"
+                                    style="background-color: #7db6a6;"></div>
+                            </div>
+                            <div class="option-box page-box">
+                                <label style="margin-right: 15px;">จำนวนหน้า :</label>
+                                <div class="toggle-group" id="page-toggle">
+                                    <button class="active" data-page="1">1 หน้า</button>
+                                    <button data-page="2">2 หน้า</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tabs-group hidden" id="page-tabs">
+                            <button class="active" data-tab="front">หน้าแรก</button>
+                            <button data-tab="back">หน้าหลัง</button>
+                        </div>
+
+                        <div class="option-box full-box">
+                            <label class="fixed-label">เลือกแบบ :</label>
+                            <div class="toggle-group" id="layout-toggle">
+                                <button class="active" data-layout="standard">มาตรฐาน</button>
+                                <button data-layout="blank">กระดาษเปล่า</button>
+                            </div>
+                        </div>
+
+                        <div class="dynamic-options" id="standard-options">
+                            <div class="option-box full-box">
+                                <label class="fixed-label">หัวข้อคำอธิษฐาน :</label>
+                                <div class="custom-select-container">
+                                    <div class="custom-select" id="custom-topic-select">
+                                        <span class="selected-text">ความรัก / ความสัมพันธ์</span>
+                                        <span class="arrow">▼</span>
+                                    </div>
+                                    <div class="custom-select-options hidden" id="custom-topic-options">
+                                        <div class="option" data-value="love">ความรักและความสัมพันธ์</div>
+                                        <div class="option" data-value="health">สุขภาพกายและใจ</div>
+                                        <div class="option" data-value="study">การเรียนและการงาน</div>
+                                        <div class="option" data-value="wealth">โชคลาภและการเงิน</div>
+                                        <div class="option" data-value="growth">ความสำเร็จและการเติบโต</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="checkbox-row">
+                                <input type="checkbox" id="bottom-text-check" checked>
+                                <label for="bottom-text-check" class="small-label">กล่องข้อความด้านล่างกระดาษ</label>
+                            </div>
+                        </div>
+
+                        <div class="dynamic-options hidden" id="blank-options">
+                            <div class="option-box full-box">
+                                <label class="fixed-label">ทิศทาง :</label>
+                                <div class="toggle-group" id="orientation-toggle">
+                                    <button class="active" data-orientation="vertical">แนวตั้ง</button>
+                                    <button data-orientation="horizontal">แนวนอน</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="footer-section">
+                        <button class="next-btn" id="next-step1-btn">ถัดไป</button>
+                    </div>
+                </div>
+
+                <!-- ========================================= -->
+                <!-- STEP 2: เขียนคำอธิษฐาน -->
+                <!-- ========================================= -->
+                <div class="step-content hidden" id="step2-content">
+                    <div class="title-section">
+                        <h2>เขียนคำอธิษฐาน</h2>
+                        <p>เขียนความปรารถนาของคุณลงบนผืนกระดาษ</p>
+                    </div>
+
+                    <div class="preview-section">
+                        <div class="preview-bg">
+                            <div class="tanzaku-paper" id="preview-paper-step2">
+                                <div class="hole"></div>
+                                <div class="text-main" id="preview-text-main-step2">幸せでありますように</div>
+                                <div class="text-bottom" id="preview-text-bottom-step2">ขอให้<br>มีความสุข</div>
+                            </div>
+                            <button class="flip-btn hidden" id="flip-btn-step2">
+                                <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'><path d='M12 2.75a9.25 9.25 0 1 0 4.737 17.197l-1.423-1.424A7.25 7.25 0 1 1 19.25 12h-2.148l3.449-3.448L24 12h-2.75A9.25 9.25 0 0 0 12 2.75z'/></svg>"
+                                    alt="flip" width="30" height="30">
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="options-section">
+                        <div class="tabs-group hidden" id="page-tabs-step2" style="margin-bottom: 5px;">
+                            <button class="active" data-tab="front">หน้าแรก</button>
+                            <button data-tab="back">หน้าหลัง</button>
+                        </div>
+
+                        <div class="options-row-flex" id="layout-container-standard"
+                            style="width: 832px; margin: 0 auto; gap: 20px;">
+                            <div class="wish-input-box" style="flex: 1;">
+                                <div class="wish-input-header">
+                                    <span class="label-bold">ข้อความหลัก</span>
+                                    <button class="dice-btn" id="dice-main-btn">🎲</button>
+                                </div>
+                                <textarea id="wish-main-textarea"
+                                    placeholder="ใส่คำอธิษฐานของคุณ....(ภาษาญี่ปุ่น)"></textarea>
+                                <div class="wish-toolbar">
+                                    <button class="tool-btn align-btn active" data-target="main"
+                                        data-value="center">⫼</button>
+                                    <button class="tool-btn align-btn" data-target="main" data-value="left">⫷</button>
+                                    <button class="tool-btn align-btn" data-target="main" data-value="right">⫸</button>
+                                    <div class="tool-line"></div>
+                                    <button class="tool-btn style-btn" data-target="main"
+                                        data-type="bold"><b>B</b></button>
+                                    <button class="tool-btn style-btn" data-target="main"
+                                        data-type="italic"><i>I</i></button>
+                                    <button class="tool-btn color-btn" data-target="main"><u id="color-u-main"
+                                            style="text-decoration-color: #000; text-decoration-thickness: 3px;">A</u></button>
+                                    <select class="tool-select font-size-select" data-target="main">
+                                        <option value="12">12</option>
+                                        <option value="14">14</option>
+                                        <option value="16">16</option>
+                                        <option value="18">15</option>
+                                        <option value="20">20</option>
+                                        <option value="24">24</option>
+                                        <option value="28" selected>28</option>
+                                        <option value="32">32</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="wish-input-box" id="wish-bottom-input-container" style="flex: 1;">
+                                <div class="wish-input-header">
+                                    <span class="label-bold" style="margin: 0 auto;">ข้อความด้านล่าง</span>
+                                </div>
+                                <textarea id="wish-bottom-textarea" placeholder="ข้อความของคุณ...."></textarea>
+                                <div class="wish-toolbar">
+                                    <button class="tool-btn align-btn active" data-target="bottom"
+                                        data-value="center">⫼</button>
+                                    <button class="tool-btn align-btn" data-target="bottom" data-value="left">⫷</button>
+                                    <button class="tool-btn align-btn" data-target="bottom"
+                                        data-value="right">⫸</button>
+                                    <div class="tool-line"></div>
+                                    <button class="tool-btn style-btn" data-target="bottom"
+                                        data-type="bold"><b>B</b></button>
+                                    <button class="tool-btn style-btn" data-target="bottom"
+                                        data-type="italic"><i>I</i></button>
+                                    <button class="tool-btn color-btn" data-target="bottom"><u id="color-u-bottom"
+                                            style="text-decoration-color: #000; text-decoration-thickness: 3px;">A</u></button>
+                                    <select class="tool-select font-size-select" data-target="bottom">
+                                        <option value="12">12</option>
+                                        <option value="14">14</option>
+                                        <option value="16">16</option>
+                                        <option value="18">15</option>
+                                        <option value="20">20</option>
+                                        <option value="24">24</option>
+                                        <option value="28" selected>28</option>
+                                        <option value="32">32</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="options-row-flex hidden" id="layout-container-blank"
+                            style="width: 832px; margin: 0 auto;">
+                            <div class="wish-input-box" style="width: 100%;">
+                                <div class="wish-input-header">
+                                    <span class="label-bold" style="margin: 0 auto;">ข้อความ</span>
+                                </div>
+                                <textarea id="wish-blank-textarea" placeholder="ใส่คำอธิษฐานของคุณ..."></textarea>
+                                <div class="wish-toolbar" style="justify-content: center;">
+                                    <button class="tool-btn align-btn active" data-target="blank"
+                                        data-value="center">⫼</button>
+                                    <button class="tool-btn align-btn" data-target="blank" data-value="left">⫷</button>
+                                    <button class="tool-btn align-btn" data-target="blank" data-value="right">⫸</button>
+                                    <div class="tool-line"></div>
+                                    <button class="tool-btn style-btn" data-target="blank"
+                                        data-type="bold"><b>B</b></button>
+                                    <button class="tool-btn style-btn" data-target="blank"
+                                        data-type="italic"><i>I</i></button>
+                                    <button class="tool-btn color-btn" data-target="blank"><u id="color-u-blank"
+                                            style="text-decoration-color: #000; text-decoration-thickness: 3px;">A</u></button>
+                                    <select class="tool-select font-size-select" data-target="blank">
+                                        <option value="20">20</option>
+                                        <option value="24">24</option>
+                                        <option value="28" selected>28</option>
+                                        <option value="32">32</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="footer-section">
+                        <button class="next-btn" id="next-step2-btn">ถัดไป</button>
+                    </div>
+                </div>
+
+                <!-- ========================================= -->
+                <!-- STEP 3: ก่อนแขวนขอพร -->
+                <!-- ========================================= -->
+                <div class="step-content hidden" id="step3-content">
+                    <div class="title-section">
+                        <h2>ก่อนแขวนขอพร</h2>
+                        <p>รายละเอียดสุดท้ายก่อนแขวนคำขอพร</p>
+                    </div>
+
+                    <div class="preview-section">
+                        <div class="preview-bg">
+                            <div class="tanzaku-paper" id="preview-paper-step3">
+                                <div class="hole"></div>
+                                <div class="text-main" id="preview-text-main-step3">幸せでありますように</div>
+                                <div class="text-bottom" id="preview-text-bottom-step3">ขอให้<br>มีความสุข</div>
+                                <!-- ส่วนแสดงชื่อและวันที่มุมขวาล่าง -->
+                                <div class="text-author" id="preview-text-author-step3"></div>
+                            </div>
+                            <button class="flip-btn hidden" id="flip-btn-step3">
+                                <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'><path d='M12 2.75a9.25 9.25 0 1 0 4.737 17.197l-1.423-1.424A7.25 7.25 0 1 1 19.25 12h-2.148l3.449-3.448L24 12h-2.75A9.25 9.25 0 0 0 12 2.75z'/></svg>"
+                                    alt="flip" width="30" height="30">
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="options-section">
+                        <!-- ลบ tab group ที่ไม่จำเป็นของ Step 3 ออกแล้ว -->
+
+                        <div class="step3-options-container"
+                            style="width: 832px; margin: 0 auto; display: flex; flex-direction: column; gap: 15px;">
+                            <!-- กล่อง 1: ความเป็นส่วนตัว -->
+                            <div class="option-box"
+                                style="flex-direction: column; padding: 15px 20px; height: auto; gap: 10px;">
+                                <label style="text-align: center; width: 100%;">ความเป็นส่วนตัว</label>
+                                <div class="toggle-group" id="privacy-toggle" style="width: 100%;">
+                                    <button class="active" data-privacy="public">สาธารณะ</button>
+                                    <button data-privacy="private">ส่วนตัว</button>
+                                </div>
+                            </div>
+
+                            <!-- กล่อง 2: ชื่อผู้ขอพร -->
+                            <div class="option-box"
+                                style="flex-direction: column; padding: 15px 20px; height: auto; gap: 10px;">
+                                <label style="text-align: center; width: 100%;">ชื่อผู้ขอพร</label>
+                                <input type="text" id="author-name-input" class="custom-text-input"
+                                    placeholder="คำอธิษฐานที่ #XXX...">
+                            </div>
+
+                            <!-- Checkbox แสดงวันที่ -->
+                            <div class="checkbox-row" style="margin-top: 0; width: 100%; padding-left: 10px;">
+                                <input type="checkbox" id="show-date-check">
+                                <label for="show-date-check" class="small-label">แสดงวันที่และเวลาบนใบอธิษฐาน</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="footer-section">
+                        <button class="next-btn" id="submit-wish-btn">ถัดไป</button>
+                    </div>
+                </div> <!-- ปิดส่วนของ Step 3 -->
+
+                <!-- ========================================= -->
+                <!-- STEP 4: หน้าสรุปก่อนแขวนและบันทึกภาพ -->
+                <!-- ========================================= -->
+                <div class="step-content hidden" id="step4-content">
+                    <div class="title-section" style="margin-top: 10px;">
+                        <h2 style="font-size: 42px;">คำอธิษฐานของคุณ<br>พร้อมแล้ว</h2>
+                    </div>
+
+                    <div class="final-preview-container">
+                        <button class="arrow-btn" id="bg-prev-btn">◀</button>
+
+                        <!-- กรอบที่จะถูกแคปเจอร์เป็นรูปภาพ -->
+                        <div class="export-frame" id="export-frame">
+                            <div class="frame-overlay" id="frame-overlay"></div>
+                            <div class="papers-wrapper" id="final-papers-wrapper">
+                                <!-- JS จะแทรกกระดาษ 1 หรือ 2 ใบลงตรงนี้ -->
+                            </div>
+                        </div>
+
+                        <button class="arrow-btn" id="bg-next-btn">▶</button>
+                    </div>
+
+                    <div class="instruction-text">
+                        ก่อนจะส่งใบอธิษฐานนี้ไปแขวนกดลูกศรเพื่อเปลี่ยนพื้นหลัง<br>
+                        บันทึกเก็บไว้เป็นที่ระลึก<br>
+                        หรือแชร์ต่อให้โลกรับรู้คำอธิษฐานก็ได้เลย!!!
+                    </div>
+
+                    <div class="final-actions">
+                        <button class="action-btn outline-btn" id="save-image-btn">บันทึก</button>
+                        <button class="action-btn solid-btn" id="submit-final-btn">ส่งคำอธิษฐาน</button>
+                    </div>
+                </div> <!-- ปิดส่วนของ Step 4 -->
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals ย่อย (color pickers) - fixed เต็มจอ ไม่ต้อง scale -->
+    <div id="color-modal-overlay" class="hidden">
+        <div class="color-picker-modal">
+            <div class="color-modal-header">
+                <span>เลือกสีกระดาษ</span>
+                <button id="close-color-picker">✕</button>
+            </div>
+            <div id="picker-container"></div>
+            <button class="done-btn" id="done-color-picker">เสร็จสิ้น</button>
+        </div>
+    </div>
+
+    <div id="text-color-modal-overlay" class="hidden">
+        <div class="color-picker-modal">
+            <div class="color-modal-header">
+                <span>เลือกสีตัวอักษร</span>
+                <button id="close-text-color-picker">✕</button>
+            </div>
+            <div id="text-picker-container"></div>
+            <button class="done-btn" id="done-text-color-picker">เสร็จสิ้น</button>
+        </div>
+    </div>
+
+    <!-- Modal ส่องดูใบขอพรที่แขวนอยู่บนไผ่ (คลิกใบบนต้น หรือกดปุ่ม "ส่องคำอธิษฐาน") -->
+    <!-- wp-scale-wrapper: กรอบขนาดคงที่ (design size) ที่ resize.js จะคำนวณ scale ให้พอดีจอเสมอ
+         ใช้หลักการเดียวกับ #scale-wrapper ของหน้าหลัก -->
+    <div id="wish-preview-overlay" class="hidden">
+        <div class="wp-scale-wrapper" id="wp-scale-wrapper">
+            <div class="wish-preview-modal">
+                <div class="wp-header">
+                    <span>ใบขอพร</span>
+                    <button id="wp-close-btn">✕</button>
+                </div>
+
+                <div class="wp-nav-row">
+                    <button class="arrow-btn wp-arrow-btn" id="wp-prev-btn">◀</button>
+
+                    <div class="wp-paper-stage">
+                        <div class="tanzaku-paper" id="wp-paper">
+                            <div class="hole"></div>
+                            <div class="text-main" id="wp-text-main"></div>
+                            <div class="text-bottom" id="wp-text-bottom"></div>
+                            <div class="text-author" id="wp-text-author"></div>
+                        </div>
+                        <div class="wp-secret-card hidden" id="wp-secret-card">
+                            <div class="wp-secret-icon">🔒</div>
+                            <p>คำอธิษฐานนี้เป็นความลับ</p>
+                        </div>
+                        <button class="flip-btn hidden" id="wp-flip-btn">
+                            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'><path d='M12 2.75a9.25 9.25 0 1 0 4.737 17.197l-1.423-1.424A7.25 7.25 0 1 1 19.25 12h-2.148l3.449-3.448L24 12h-2.75A9.25 9.25 0 0 0 12 2.75z'/></svg>"
+                                alt="flip" width="30" height="30">
+                        </button>
+                    </div>
+
+                    <button class="arrow-btn wp-arrow-btn" id="wp-next-btn">▶</button>
+                </div>
+
+                <div class="wp-counter" id="wp-counter"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="wish.js"></script>
+    <script src="script.js"></script>
+    <script src="resize.js"></script>
+</body>
+
+</html>

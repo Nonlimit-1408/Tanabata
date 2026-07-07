@@ -1,0 +1,1373 @@
+/* ===========================================================
+   style.css - รวมจาก style-page1.css (ดีไซน์หน้าหลัก/โคมไฟ/ปุ่ม)
+   และ style-modal_tester.css (ดีไซน์ Modal คำอธิษฐาน)
+   =========================================================== */
+
+/* นำเข้า LINE Seed Sans TH น้ำหนักปกติ (Regular) */
+@font-face {
+    font-family: 'LINE Seed Sans TH';
+    src: url('../asset/font/LINESeedSansTH_Rg.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+/* นำเข้า LINE Seed Sans TH น้ำหนักตัวหนา (Bold) */
+@font-face {
+    font-family: 'LINE Seed Sans TH';
+    src: url('../asset/font/LINESeedSansTH_Bd.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'LINE Seed Sans TH', sans-serif;
+}
+
+body {
+    background-color: #06113C;
+    /* สีขอบนอก */
+    overflow: hidden;
+    /* ป้องกันการเลื่อนหน้าจอ */
+    width: 100vw;
+    height: 100vh;
+    /* fallback สำหรับเบราว์เซอร์เก่าที่ไม่รู้จัก dvh */
+    height: 100dvh;
+    /* ใช้ dynamic viewport height แก้ปัญหา address bar มือถือทำให้จัดกึ่งกลางเพี้ยน */
+    position: relative;
+    /* สำคัญมาก เพื่อให้ scale-wrapper อ้างอิงตำแหน่งได้ถูกต้อง */
+}
+
+#scale-wrapper {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    /* ขนาดที่เราออกแบบมาเป๊ะๆ */
+    width: 1003.3px;
+    height: 1831.7px;
+
+    /* จัดกึ่งกลางด้วย translate และเตรียมรับค่า scale จาก JS พร้อม Prefix รองรับทุก Engine */
+    -webkit-transform: translate(-50%, -50%) scale(1);
+    -moz-transform: translate(-50%, -50%) scale(1);
+    -ms-transform: translate(-50%, -50%) scale(1);
+    -o-transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, -50%) scale(1);
+
+    -webkit-transform-origin: center center;
+    -moz-transform-origin: center center;
+    -ms-transform-origin: center center;
+    -o-transform-origin: center center;
+    transform-origin: center center;
+
+    /* สไตล์ของกรอบขาวตามแบบอ้างอิง */
+    background-color: #170B4F;
+    border: 24px solid #FFFFFF;
+    border-radius: 40px;
+    overflow: hidden;
+
+    /* --- Fix: iPad/iOS Safari clipping bug ---
+       Safari บางเวอร์ชันมีบัคที่ element ที่ overflow:hidden + border-radius
+       แล้วโดน transform:scale() เปลี่ยนค่าทีหลังผ่าน JS (ไม่ใช่ scale ตอน paint แรก)
+       จะ cache clip mask ผิด ทำให้เนื้อหาถูกตัดโชว์แค่ครึ่งเดียว
+       บังคับให้ layer นี้ promote เป็น GPU layer ของตัวเอง (will-change) และใช้
+       -webkit-mask-image แทนการพึ่ง overflow:hidden clip เฉยๆ ช่วยให้ Safari
+       คำนวณขอบเขต clip ใหม่ทุกครั้งที่ transform เปลี่ยน */
+    will-change: transform;
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+}
+
+/* 1. ตั้งค่าให้คอนเทนเนอร์หลักและพื้นหลังเป็น Absolute จะได้ไม่ดันโคมไฟลงไปข้างล่าง */
+.main-bg,
+.lantern {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* 2. จัดการรูปพื้นหลังให้เต็มกรอบ */
+#bg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* ช่วยให้รูปไม่เบี้ยวและเต็มกรอบ */
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+/* 3. ตั้งค่าพิกัดให้โคมไฟด้านซ้าย */
+.left-lantern {
+    position: absolute;
+    left: -10px;
+    /* แกน X ตามที่ออกแบบ */
+    top: 650px;
+    /* แกน Y ตามที่ออกแบบ */
+
+    /* เอฟเฟกต์ลมพัด */
+    transform-origin: top center;
+    /* จุดหมุนอยู่ด้านบนกึ่งกลาง (เหมือนโดนแขวนจากด้านบน) */
+    animation: swing 4s ease-in-out infinite;
+    /* แกว่งซ้ายขวาตลอดเวลา */
+}
+
+/* 4. ตั้งค่าพิกัดให้โคมไฟด้านขวา */
+.right-lantern {
+    position: absolute;
+    right: -10px;
+    /* แกน X ตามที่ออกแบบ */
+    top: 650px;
+    /* แกน Y ตามที่ออกแบบ */
+
+    /* เอฟเฟกต์ลมพัด */
+    transform-origin: top center;
+    animation: swing 4s ease-in-out infinite 1.5s;
+    /* หน่วงเวลา (Delay) 1.5 วิ ให้แกว่งไม่พร้อมกับด้านซ้าย ดูเป็นธรรมชาติกว่า */
+}
+
+/* 5. ตั้งค่าขนาดรูปโคมไฟ (ลบของเดิมในไฟล์ทิ้งแล้วใช้อันนี้แทน) */
+#l-lantern,
+#r-lantern {
+    width: 128.7px;
+    height: 260px;
+    display: block;
+    /* ลบช่องว่างส่วนเกินใต้รูป */
+}
+
+/* 6. ชุดคำสั่ง Animation สำหรับลมพัด (Swing) */
+@keyframes swing {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    25% {
+        transform: rotate(4deg);
+    }
+
+    /* พัดไปทางขวา */
+    50% {
+        transform: rotate(0deg);
+    }
+
+    75% {
+        transform: rotate(-4deg);
+    }
+
+    /* พัดไปทางซ้าย */
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
+.button {
+    position: absolute;
+    left: 230px;
+    top: 1625px;
+    width: 506.2px;
+    height: 112.8px;
+    z-index: 10;
+    /* ให้ปุ่มอยู่เลเยอร์บนสุด จะได้กดได้ */
+}
+
+/* 8. สไตล์ของปุ่ม (ตามภาพตัวอย่าง) */
+.wish-button {
+    width: 100%;
+    height: 100%;
+
+    background-color: #0b1d60;
+    /* สีน้ำเงินเข้มตามภาพ (ปรับ Hex ได้ตามต้องการ) */
+    color: #FFFFFF;
+    border: 4px solid #FFFFFF;
+    /* ขอบสีขาว */
+    border-radius: 66px;
+    /* ขอบมนเป็นแคปซูล */
+
+    font-family: 'LINE Seed Sans TH', sans-serif;
+    /* เรียกใช้ฟอนต์ Open Sans */
+    font-size: 50px;
+    font-weight: 700;
+    /* ทำให้เป็นตัวหนา */
+
+    cursor: pointer;
+    box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.4);
+    /* เพิ่มเงาให้ปุ่มดูลอยขึ้นมา */
+
+    /* จัดข้อความให้อยู่กึ่งกลางปุ่มพอดีเป๊ะ ทั้งแกน X และ Y */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    /* เตรียม transition เผื่อเอฟเฟกต์ตอนกดปุ่ม */
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+/* เอฟเฟกต์เล็กๆ เวลากดปุ่มให้ยุบลงไปนิดนึง */
+.wish-button:active {
+    transform: scale(0.95);
+    background-color: #081545;
+}
+
+/* ปุ่ม "ส่องคำอธิษฐาน" อยู่เหนือปุ่มเขียนคำอธิษฐาน */
+.peek-button {
+    position: absolute;
+    left: 230px;
+    top: 1495px;
+    width: 506.2px;
+    height: 112.8px;
+    z-index: 10;
+}
+
+.peek-wish-button {
+    width: 100%;
+    height: 100%;
+
+    /* ใช้ดีไซน์เดียวกับ .wish-button (สีทึบ/ขอบขาวหนา/เงา) เพื่อให้เป็นชุดเดียวกัน */
+    background-color: #0b1d60;
+    color: #FFFFFF;
+    border: 4px solid #FFFFFF;
+    border-radius: 60px;
+
+    font-family: 'LINE Seed Sans TH', sans-serif;
+    /* เรียกใช้ฟอนต์ Open Sans */
+    font-size: 50px;
+    font-weight: 700;
+    /* ทำให้เป็นตัวหนา */
+
+    cursor: pointer;
+    box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.4);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.peek-wish-button:active {
+    transform: scale(0.95);
+    background-color: #081545;
+}
+
+/* ยังไม่มีใบขอพรแขวนอยู่เลย -> ปิดการกดจริง (disabled) และทำเป็นสีเทา
+   พอมีใบขอพรใบแรกแขวนแล้ว จะกลับมาเป็นปุ่มปกติทันที (ดู updatePeekButtonState ใน script.js) */
+.peek-wish-button:disabled {
+    background-color: rgba(120, 120, 120, 1);
+    border-color: rgba(255, 255, 255, 1);
+    color: rgba(255, 255, 255, 1);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.peek-wish-button:disabled:active {
+    transform: none;
+    background-color: rgba(120, 120, 120, 1);
+}
+
+/* ===========================================================
+   ส่วนที่เหลือ: จาก style-modal_tester.css
+   (ข้าม @font-face / body / #scale-wrapper ที่ซ้ำกับด้านบนแล้ว
+   เพื่อคงดีไซน์กรอบขาว/พื้นหลังของหน้าหลักไว้ตามเดิม)
+   =========================================================== */
+
+.modal-overlay {
+    /* เพิ่ม position + z-index เพื่อให้ Modal ลอยทับปุ่ม/โคมไฟของหน้าหลักได้เสมอ
+       (เดิมตอนเทสไฟล์เดี่ยวๆ ไม่มีปุ่ม/โคมไฟมาแย่ง layer จึงไม่จำเป็นต้องใส่) */
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-box {
+    /* เดิม 90% ถูกคำนวณบนแคนวาส 1003.3px แบบไม่มีขอบขาว (ตอนเทสไฟล์เดี่ยวๆ)
+       แต่ #scale-wrapper จริงมีขอบขาว 24px ทั้ง 2 ฝั่ง กินพื้นที่ไป 48px
+       ทำให้พื้นที่ในโมดัลแคบกว่าที่ .full-box (832px) ต้องการ เลยล้นออกไปฝั่งขวา
+       ปรับเป็น 95% เพื่อให้พื้นที่เนื้อหา (หลังหัก padding 60px) กว้างกว่า 832px เสมอ */
+    width: 95%;
+    height: 96%;
+    background-color: #FFFFFF;
+    border-radius: 40px;
+    padding: 40px 30px 25px 30px;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-header {
+    position: relative;
+    margin-bottom: 25px;
+}
+
+.close-btn {
+    position: absolute;
+    right: 0;
+    top: 0;
+    background: none;
+    border: none;
+    font-size: 44px;
+    color: #a0a0a0;
+    cursor: pointer;
+    line-height: 1;
+}
+
+/* =========================================
+   3. Progress Bar
+   ========================================= */
+.progress-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 10px;
+    position: relative;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    z-index: 2;
+    width: 160px;
+}
+
+.circle {
+    width: 91.4px;
+    height: 91.4px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    color: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 36px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    border: 12.5px solid #c9dbff;
+}
+
+.step.active .circle {
+    border-color: #00297a;
+    color: #000;
+}
+
+.step-text {
+    font-size: 24px;
+    color: #000;
+    line-height: 1.2;
+    font-weight: 400;
+}
+
+.step.active .step-text {
+    font-weight: 700;
+}
+
+.line {
+    width: 140px;
+    height: 15px;
+    background-color: #c9dbff;
+    margin-top: 40px;
+    margin-left: -40px;
+    margin-right: -40px;
+    z-index: 1;
+    border-radius: 6px;
+    transition: background-color 0.3s ease;
+}
+
+.line.active {
+    background-color: #00297a;
+    /* เส้นเปลี่ยนเป็นสีน้ำเงิน */
+}
+
+/* =========================================
+   4. Titles
+   ========================================= */
+.title-section {
+    margin-top: -10px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.title-section h2 {
+    font-size: 52px;
+    color: #000;
+    margin-bottom: -5px;
+    font-weight: 700;
+}
+
+.title-section p {
+    font-size: 24px;
+    color: #333;
+}
+
+/* =========================================
+   5. Preview Section & Text Formatting
+   ========================================= */
+.preview-section {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 25px;
+}
+
+.preview-bg {
+    background-color: #f2f2f2;
+    border-radius: 40px;
+    width: 580px;
+    height: 820px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.tanzaku-paper {
+    width: 240px;
+    height: 620px;
+    background-color: #7DB6A6;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease-in-out, background-color 0.3s;
+    overflow: hidden;
+    /* บังคับไม่ให้ข้อความล้นกระดาษเด็ดขาด */
+}
+
+.tanzaku-paper.flipping {
+    transform: scaleX(0);
+}
+
+.hole {
+    width: 28px;
+    height: 28px;
+    background-color: #f2f2f2;
+    border-radius: 50%;
+    margin-bottom: 30px;
+    flex-shrink: 0;
+}
+
+/* สำหรับโหมดมาตรฐาน (ภาษาญี่ปุ่นแนวตั้ง) */
+.text-main {
+    -webkit-writing-mode: vertical-rl;
+    /* iOS/WebKit เก่าต้องมี prefix ไม่งั้นไม่รู้จัก property นี้เลย */
+    writing-mode: vertical-rl;
+    -webkit-text-orientation: upright;
+    text-orientation: upright;
+    font-size: 28px;
+    letter-spacing: 5px;
+    flex-grow: 1;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    word-break: break-word;
+    /* ตัดคำเพื่อไม่ให้ล้น */
+    max-height: 100%;
+
+    align-self: stretch;
+    width: 100%;
+}
+
+.text-bottom {
+    font-size: 26px;
+    text-align: center;
+    margin-top: 20px;
+    line-height: 1.3;
+    word-break: break-word;
+    max-width: 100%;
+}
+
+/* 🌟 คลาสพิเศษสำหรับโหมดกระดาษเปล่า (เหมือนพิมพ์เอกสาร Word ปกติ 100%) */
+.text-main.blank-mode {
+    writing-mode: horizontal-tb !important;
+    /* บังคับซ้ายไปขวาเสมอ */
+    text-orientation: mixed !important;
+    letter-spacing: normal !important;
+    word-break: break-word;
+    white-space: pre-wrap;
+    /* รักษาย่อหน้าเวลาพิมพ์ */
+    padding: 10px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    /* ให้ข้อความเริ่มจากด้านบนเสมอ (โหมดปกติ)
+       หมายเหตุ: เอา !important ออก เพราะโหมด rotated-landscape ต้องให้ JS/inline style
+       เป็นคนคุม justify-content เพื่อจัดซ้าย-ขวาได้จริง (ดูใน script.js) */
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform: none;
+    /* เอาการหมุนใดๆ ออก (0 องศาเป๊ะๆ) */
+    top: auto;
+    left: auto;
+}
+
+/* เมื่อเลือกแนวนอน ในโหมดกระดาษเปล่า */
+.text-main.blank-mode.rotated-landscape {
+    position: absolute;
+    width: 520px;
+    /* ยืดให้สุดความยาวกระดาษ 620px */
+    height: 240px;
+    /* ความกว้างกระดาษ */
+    top: 50%;
+    left: 50%;
+    /* หมุนกล่องข้อความ 90 องศาให้อ่านตามแนวยาว */
+    transform: translate(-50%, -50%) rotate(90deg) !important;
+    justify-content: center;
+}
+
+.flip-btn {
+    position: absolute;
+    bottom: 30px;
+    right: 30px;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.flip-btn.hidden {
+    display: none !important;
+}
+
+/* =========================================
+   6. Options Section (Step 1 & 2)
+   ========================================= */
+.options-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.option-box {
+    background-color: #f8f8f8;
+    border: 1px solid #e5e5e5;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    font-size: 18px;
+    color: #000;
+}
+
+.option-box label {
+    flex-shrink: 0;
+    font-size: 19px;
+    color: #000;
+    font-weight: bold;
+}
+
+.label-bold {
+    font-size: 19px;
+    color: #000;
+    font-weight: bold;
+}
+
+.label-normal {
+    font-size: 19px;
+    color: #000;
+    font-weight: 400;
+}
+
+.fixed-label {
+    width: 180px;
+}
+
+.options-row-flex {
+    display: flex;
+    justify-content: space-between;
+    width: 832px;
+    margin: 0 auto;
+}
+
+.color-box {
+    width: 276.4px;
+    height: 68px;
+}
+
+.page-box {
+    width: 547px;
+    height: 68px;
+}
+
+.full-box {
+    width: 832px;
+    height: 68px;
+    margin: 0 auto;
+}
+
+.color-display-box {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.toggle-group {
+    display: flex;
+    flex-grow: 1;
+    height: 50px;
+    gap: 6px;
+}
+
+.tabs-group {
+    width: 832px;
+    height: 68px;
+    margin: 0 auto;
+    background-color: #f8f8f8;
+    border: 1px solid #e5e5e5;
+    border-radius: 20px;
+    display: flex;
+    padding: 10px;
+    gap: 10px;
+}
+
+.toggle-group button,
+.tabs-group button {
+    flex: 1;
+    font-size: 24px;
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    color: #888;
+    border-radius: 12px;
+    transition: 0.2s;
+    height: 100%;
+}
+
+.toggle-group button.active,
+.tabs-group button.active {
+    background: #fff;
+    color: #000;
+    font-weight: bold;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.custom-select-container {
+    position: relative;
+    flex-grow: 1;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.custom-select {
+    width: 100%;
+    font-size: 24px;
+    background-color: transparent;
+    border: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    padding: 0;
+}
+
+.custom-select-options {
+    position: absolute;
+    top: calc(100% + 15px);
+    left: -20px;
+    right: -20px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 20px;
+    z-index: 100;
+    max-height: 100px;
+    overflow-y: auto;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.custom-select-options .option {
+    padding: 5px 20px;
+    font-size: 24px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+}
+
+.custom-select-options .option:hover {
+    background-color: #f0f0f0;
+}
+
+.checkbox-row {
+    display: flex;
+    align-items: center;
+    width: 832px;
+    margin: 5px auto 0 auto;
+    gap: 12px;
+}
+
+.checkbox-row .small-label {
+    font-size: 18px;
+    color: #666;
+}
+
+input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+}
+
+/* =========================================
+   7. Footer
+   ========================================= */
+.step-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.footer-section {
+    margin-top: auto;
+    text-align: center;
+    padding-bottom: 10px;
+}
+
+.next-btn {
+    background-color: #00297a;
+    color: white;
+    border: none;
+    border-radius: 60px;
+    font-size: 36px;
+    font-weight: bold;
+    padding: 14px 0;
+    cursor: pointer;
+    width: 65%;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* =========================================
+   8. Modals (สีกระดาษ และ สีตัวอักษร)
+   ========================================= */
+#color-modal-overlay,
+#text-color-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.color-picker-modal {
+    background: #fff;
+    padding: 30px 25px;
+    border-radius: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    width: 80%;
+    max-width: 320px;
+}
+
+.color-modal-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+#close-color-picker,
+#close-text-color-picker {
+    background: #eee;
+    border: none;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.done-btn {
+    margin-top: 25px;
+    background: #00297a;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 15px 0;
+    font-size: 22px;
+    cursor: pointer;
+    font-weight: bold;
+    width: 100%;
+}
+
+/* =========================================
+   9. Step 2 Text Input Styles
+   ========================================= */
+.wish-input-box {
+    background-color: #f8f8f8;
+    border: 1px solid #e5e5e5;
+    border-radius: 20px;
+    padding: 15px 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.wish-input-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.wish-input-box textarea {
+    width: 100%;
+    height: 120px;
+    background: transparent;
+    border: none;
+    resize: none;
+    outline: none;
+    font-size: 22px;
+    color: #000;
+    font-family: inherit;
+}
+
+.dice-btn {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    transition: 0.1s;
+}
+
+.dice-btn:hover {
+    transform: scale(1.05);
+}
+
+.wish-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #e5e5e5;
+}
+
+.tool-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #888;
+    transition: 0.2s;
+}
+
+.tool-btn.active {
+    background: #fff;
+    color: #000;
+    font-weight: bold;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.tool-line {
+    width: 1px;
+    height: 20px;
+    background: #ccc;
+    margin: 0 5px;
+}
+
+.tool-select {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 0 5px;
+    height: 36px;
+    font-size: 16px;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+    color: #888;
+    transition: 0.2s;
+}
+
+.tool-select:hover {
+    border: 1px solid #e0e0e0;
+    background: #fff;
+    color: #000;
+}
+
+/* =========================================
+   10. Step 3 (ข้อมูลส่วนตัวและผู้ขอพร)
+   ========================================= */
+.custom-text-input {
+    width: 100%;
+    height: 60px;
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    padding: 0 15px;
+    font-size: 20px;
+    font-family: inherit;
+    outline: none;
+    color: #000;
+}
+
+.custom-text-input:focus {
+    border-color: #00297a;
+    box-shadow: 0 0 5px rgba(0, 41, 122, 0.2);
+}
+
+.text-author {
+    position: absolute;
+    bottom: 10px;
+    right: 20px;
+    font-size: 10px;
+    color: rgba(0, 0, 0, 0.7);
+    text-align: right;
+    writing-mode: horizontal-tb;
+    /* ให้อ่านแนวนอนปกติ แม้กระดาษจะเขียนญี่ปุ่น */
+    line-height: 1.4;
+    max-width: 80%;
+    word-wrap: break-word;
+}
+
+/* =========================================
+   11. หน้าสรุปและบันทึกภาพ
+   ========================================= */
+.final-preview-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 50px 0;
+}
+
+.arrow-btn {
+    background: none;
+    border: none;
+    font-size: 40px;
+    cursor: pointer;
+    color: #000;
+    transition: transform 0.2s;
+}
+
+.arrow-btn:hover {
+    transform: scale(1.1);
+}
+
+.export-frame {
+    width: 558.6px;
+    height: 993px;
+    background-color: #f2f2f2;
+    border-radius: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    transition: background-image 0.3s ease;
+}
+
+.papers-wrapper {
+    display: flex;
+    gap: 20px;
+    transform: scale(0.9);
+    /* ย่อกระดาษลงมาให้อยู่ในกรอบ 480x620 พอดี */
+    transform-origin: center center;
+    position: relative;
+    z-index: 2;
+}
+
+.instruction-text {
+    text-align: center;
+    font-size: 25px;
+    color: #333;
+    line-height: 1.4;
+    margin-bottom: 45px;
+    margin-top: 45px;
+}
+
+.final-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.action-btn {
+    width: 65%;
+    padding: 12px 0;
+    border-radius: 60px;
+    font-size: 32px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.outline-btn {
+    background-color: transparent;
+    color: #00297a;
+    border: 3px solid #00297a;
+}
+
+.solid-btn {
+    background-color: #00297a;
+    color: white;
+    border: none;
+}
+
+/* =========================================
+   อัปเดต: เจาะรูให้ทะลุ 1080x1920 และ Overlay พื้นหลัง
+   ========================================= */
+
+/* ปรับสีรูเจาะให้โปร่งใส แต่จะทำงานคู่กับ JS ตอนเซฟ */
+.hole {
+    width: 28px;
+    height: 28px;
+    background-color: #f2f2f2;
+    /* สีเดิมตอนโชว์พรีวิว */
+    border-radius: 50%;
+    margin-bottom: 30px;
+    flex-shrink: 0;
+}
+
+/* คลาสพิเศษตอนกำลังถ่ายรูป เพื่อให้เจาะรูทะลุจริงๆ */
+
+
+
+/* ลดสเกลของกระดาษตอนเซฟรูปให้มีพื้นที่ว่างซ้ายขวามากขึ้น */
+.exporting-papers-wrapper {
+    display: flex;
+    gap: 40px;
+    /* เพิ่มระยะห่างระหว่าง 2 ใบ */
+    transform: scale(1.6);
+    /* ย่อลงจาก 2.2 เหลือ 1.6 เพื่อให้เล็กลง */
+    transform-origin: center center;
+    z-index: 10;
+}
+
+/* แผ่นกรองสี (Overlay) ให้แบล็กกราวน์ดรอปลง */
+/* ===========================================================
+   ใบขอพรที่ถูกส่งแล้ว แขวนอยู่บนราวไผ่ (หน้าหลัก)
+   =========================================================== */
+.hung-wishes-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    /* อยู่เหนือพื้นหลังไผ่ แต่ต่ำกว่าปุ่ม (z-index:10) */
+    pointer-events: none;
+    /* ไม่บังการกดปุ่ม/อินเตอร์แอคชันอื่น */
+}
+
+.hung-wish {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translate(-50%, 0);
+    transform-origin: top center;
+    animation: hungWishSway 3.6s ease-in-out infinite;
+}
+
+.hung-wish-string {
+    width: 2px;
+    height: 20px;
+    background-color: rgba(255, 255, 255, 0.55);
+}
+
+.hung-wish-paper {
+    position: relative;
+    width: 44px;
+    height: 108px;
+    border-radius: 2px;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+    pointer-events: auto;
+    /* ให้กดใบนี้ได้ ถึงแม้ layer แม่จะปิด pointer-events ไว้ */
+    cursor: pointer;
+    transition: box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.hung-wish-paper::before {
+    /* รูเจาะเล็กๆ ด้านบนใบ ให้ดูเป็นทานซากุจริง */
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    background-color: rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+}
+
+.hung-wish-paper::after {
+    /* ลายเส้นหยักๆ จำลองลายมือ กันดูเป็นกระดาษว่างเปล่า */
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 6px;
+    right: 6px;
+    bottom: 10px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 34'><path d='M5,8 Q13,2 21,8 T37,8 T53,8 T69,8 T85,8' stroke='rgba(0,0,0,0.3)' stroke-width='3' fill='none' stroke-linecap='round'/><path d='M5,19 Q13,25 21,19 T37,19 T53,19 T69,19 T85,19' stroke='rgba(0,0,0,0.3)' stroke-width='3' fill='none' stroke-linecap='round'/><path d='M5,30 Q13,24 21,30 T37,30 T53,30 T63,30' stroke='rgba(0,0,0,0.3)' stroke-width='3' fill='none' stroke-linecap='round'/></svg>");
+    background-repeat: repeat-y;
+    background-size: 100% 28px;
+    opacity: 0.85;
+}
+
+.hung-wish-paper:hover,
+.hung-wish-paper.is-selected {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 4px 10px rgba(0, 0, 0, 0.4);
+    transform: scale(1.1);
+    z-index: 2;
+}
+
+/* ใบที่ถูกใบใหม่กว่ามาแขวนทับ/เหลื่อมอยู่ด้านบน -> ทำให้ดูจางลง ให้ความรู้สึกว่าอยู่ชั้นหลัง
+   (ดู updateOverlapGrayOut ใน script.js) ยังกดดูได้ตามปกติ แค่เอฟเฟกต์สีเปลี่ยน */
+.hung-wish-paper.is-covered {
+    filter: grayscale(0.85) brightness(0.72);
+}
+
+/* ตอน hover หรือถูกเลือกอยู่ ให้คืนสีเต็มชั่วคราว จะได้มองเห็นใบที่โดนทับได้ชัดเจน */
+.hung-wish-paper.is-covered:hover,
+.hung-wish-paper.is-covered.is-selected {
+    filter: none;
+}
+
+@keyframes hungWishSway {
+
+    0%,
+    100% {
+        transform: translate(-50%, 0) rotate(-3deg);
+    }
+
+    50% {
+        transform: translate(-50%, 0) rotate(3deg);
+    }
+}
+
+/* ===========================================================
+   Modal ส่องดูใบขอพร (คลิกใบบนไผ่ หรือกดปุ่ม "ส่องคำอธิษฐาน")
+   =========================================================== */
+/* พื้นหลังมืดเต็มจอ ไม่ scale (แค่ backdrop) ตัว modal ข้างในจะ scale ผ่าน wp-scale-wrapper แทน */
+#wish-preview-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 9999;
+    overflow: hidden;
+}
+
+/* กรอบขนาดคงที่ (design size) ของ modal ส่องใบขอพร
+   resize.js จะคำนวณ scale ให้พอดีกับทุกหน้าจอ เหมือนหลักการของ #scale-wrapper หลัก
+   ทำแบบนี้แทนการพึ่ง vw/vh + breakpoint เพื่อกันปัญหาเนื้อหาล้นกรอบ */
+.wp-scale-wrapper {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 460px;
+    height: 860px;
+
+    -webkit-transform: translate(-50%, -50%) scale(1);
+    -moz-transform: translate(-50%, -50%) scale(1);
+    -ms-transform: translate(-50%, -50%) scale(1);
+    -o-transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, -50%) scale(1);
+
+    -webkit-transform-origin: center center;
+    -moz-transform-origin: center center;
+    -ms-transform-origin: center center;
+    -o-transform-origin: center center;
+    transform-origin: center center;
+}
+
+.wish-preview-modal {
+    background: #fff;
+    padding: 25px;
+    border-radius: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.wp-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    font-size: 22px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+#wp-close-btn {
+    background: #eee;
+    border: none;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+/* แถวพรีวิว: ให้กินพื้นที่ที่เหลือเกือบทั้งหมดของ modal (flex-grow: 1)
+   แทนการกำหนดความสูงตายตัว จะได้ "เกือบเต็มพื้นที่" เสมอไม่ว่าจอจะสูงแค่ไหน */
+.wp-nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    flex-grow: 1;
+    min-height: 0;
+    /* สำคัญ กัน flex item ดันล้นกรอบแม่ */
+}
+
+.wp-arrow-btn {
+    flex-shrink: 0;
+    font-size: 32px;
+}
+
+/* พื้นที่พรีวิว (กรอบเทา) เกือบเต็มพื้นที่ของแถวพรีวิว
+   ส่วนใบขอพรจริง (.tanzaku-paper ขนาด 240x620) จะย่อเล็กกว่านี้อีกที
+   ลอยอยู่ตรงกลางกรอบเทา ให้ดูเหมือนใบขอพรถูกวางเด่นอยู่ในพื้นที่แสดงผล */
+.wp-paper-stage {
+    position: relative;
+    background-color: #f2f2f2;
+    border-radius: 30px;
+    flex: 1 1 0;
+    /* กินพื้นที่แนวนอนที่เหลือทั้งหมดหลังหักปุ่มลูกศร 2 ฝั่งออกไป */
+    min-width: 0;
+    max-width: 380px;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.wp-secret-card {
+    width: 78%;
+    max-width: 200px;
+    height: 70%;
+    max-height: 460px;
+    background: linear-gradient(160deg, #2b2b40, #12121f);
+    color: #eee;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 15px;
+    padding: 20px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+.wp-secret-icon {
+    font-size: 40px;
+}
+
+.wp-secret-card p {
+    font-size: 16px;
+    line-height: 1.5;
+    opacity: 0.9;
+}
+
+.wp-counter {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #555;
+    flex-shrink: 0;
+}
+
+/* ปุ่มพลิกหน้า (flip-btn) ใน modal ส่องคำอธิษฐาน: กรอบเล็กกว่าปกติมาก
+   ใช้ตำแหน่ง/ขนาดของ .flip-btn เดิมแล้วชิดขอบเกินไปจนบังใบขอพร
+   เลยขยับเข้ามาข้างในอีกนิด + ย่อรูปไอคอนลง กันชนกับใบขอพร/ขอบกรอบ */
+#wp-flip-btn {
+    bottom: 10px;
+    right: 10px;
+}
+
+#wp-flip-btn img {
+    width: 22px;
+    height: 22px;
+}
+
+.bg-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.4);
+    /* สีดำโปร่งใส 40% */
+    z-index: 5;
+}
+
+.frame-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.frame-overlay.active {
+    opacity: 1;
+}
+
+/* แก้ไขปัญหา iPad หักคอลัมน์ และจัดข้อความให้อยู่กึ่งกลางกระดาษ */
+@media only screen and (min-device-width: 768px) and (max-device-width: 1366px) {
+    .text-main:not(.blank-mode) {
+        display: block !important;    /* ปิด Flexbox หลักเพื่อเลี่ยงบั๊กหักคอลัมน์ */
+        height: 100% !important;
+        max-height: none !important;
+        white-space: pre-line !important;
+        word-break: normal !important;
+        
+        /* 🌟 จัดกึ่งกลางบน iPad */
+        text-align: center !important; /* จัดข้อความให้อยู่กึ่งกลางตามแนวตั้งของตัวอักษรญี่ปุ่น */
+        width: auto !important;        
+        margin: 0 auto !important;     /* จัดบล็อกข้อความให้อยู่กึ่งกลางในแนวนอนของกระดาษ */
+        padding: 0 10px !important;    /* เพิ่มพื้นที่ขอบเล็กน้อยเพื่อความสมดุล */
+        overflow: hidden;
+    }
+}
